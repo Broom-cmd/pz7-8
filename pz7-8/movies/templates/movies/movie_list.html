@@ -1,0 +1,75 @@
+{% extends 'movies/base.html' %}
+{% load movies_tags %} <!-- Загружаем наши теги -->
+
+{% block title %}Фильмы{% endblock %}
+{% block heading %}Афиша фильмов{% endblock %}
+
+{% block content %}
+    <!-- Поиск -->
+    <form method="get" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="genre" class="form-control" placeholder="Введите жанр..." value="{{ genre|default_if_none:'' }}">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Искать</button>
+        </div>
+    </form>
+
+    <!-- Статистика (Simple Tags) -->
+    <p class="lead">
+        Всего в базе: <strong>{% total_movies %}</strong> фильмов.
+        Средний рейтинг: <strong>{% average_rating %}</strong>.
+    </p>
+
+    <div class="row">
+        <!-- Список фильмов -->
+        <div class="col-md-8">
+            <div class="row">
+                {% for movie in movies %}
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ movie.title }}</h5>
+                                <p class="card-text text-muted">
+                                    {{ movie.genre }} | {{ movie.duration }} мин ({{ movie.duration|duration_label }})
+                                </p>
+                                <p class="card-text">{{ movie.description|truncatewords:15 }}</p>
+                            </div>
+                            <div class="card-footer bg-white border-top-0">
+                                <a href="{% url 'movies:movie_detail' movie.pk %}" class="btn btn-outline-primary w-100">Подробнее</a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-info">Фильмов не найдено.</div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Пагинация -->
+            {% if is_paginated %}
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&genre={{ genre }}">←</a>
+                            </li>
+                        {% endif %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+                        </li>
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}&genre={{ genre }}">→</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+
+        <!-- Сайдбар с популярными (Inclusion Tag) -->
+        <div class="col-md-4">
+            {% show_popular_movies 5 %}
+        </div>
+    </div>
+{% endblock %}
